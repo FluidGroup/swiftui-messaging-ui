@@ -7,6 +7,7 @@
 
 import DequeModule
 import SwiftUI
+#if canImport(UIKit)
 import UIKit
 import WithPrerender
 
@@ -137,6 +138,8 @@ private struct RevealGestureState: ~Copyable {
     isActive = false
   }
 }
+
+#endif
 
 // MARK: - Loader
 
@@ -329,6 +332,7 @@ extension Optional where Wrapped == HeaderContent<Never> {
   public static var disabled: HeaderContent<Never>? { nil }
 }
 
+#if canImport(UIKit)
 // MARK: - TiledUIView
 
 final class TiledUIView<
@@ -2350,16 +2354,18 @@ struct TiledViewRepresentable<
   }
 }
 
+#endif
+
 // MARK: - TiledView
 
-/// A high-performance SwiftUI list view built on UICollectionView,
-/// designed for chat/messaging applications with bidirectional infinite scrolling.
+/// A SwiftUI chat list with bidirectional infinite scrolling, backed by
+/// `UICollectionView` on iOS and `NSCollectionView` on macOS.
 ///
 /// ## Key Features
 ///
 /// - **Virtual Content Layout**: Uses a 100M point virtual content height with anchor point,
 ///   enabling smooth prepend/append operations without content offset jumps.
-/// - **Self-Sizing Cells**: Automatic cell height calculation using UIHostingConfiguration.
+/// - **Self-Sizing Cells**: Measures SwiftUI content as it changes.
 /// - **Efficient Updates**: Change-based updates (prepend, append, insert, remove, update)
 ///   without full reload.
 /// - **Cell State Management**: Optional per-cell state storage that persists across reuse.
@@ -2368,11 +2374,10 @@ struct TiledViewRepresentable<
 ///
 /// ```
 /// TiledView (SwiftUI)
-///     └── TiledViewRepresentable (UIViewRepresentable)
-///             └── TiledUIView (UIView)
-///                     ├── UICollectionView
-///                     │       └── TiledViewCell (UIHostingConfiguration)
-///                     └── TiledCollectionViewLayout (Custom Layout)
+///     ├── iOS: TiledViewRepresentable → TiledUIView → UICollectionView
+///     │       └── TiledViewCell (UIHostingConfiguration)
+///     └── macOS: MacRepresentable → MacScrollView → NSCollectionView
+///             └── MacTiledCell (NSHostingView)
 /// ```
 ///
 /// ## Basic Usage
@@ -2460,7 +2465,7 @@ struct TiledViewRepresentable<
 /// ```
 ///
 /// > Warning: **Avoid using `@State` inside cell views.**
-/// > TiledView uses UICollectionView with cell reuse. When cells scroll off-screen,
+/// > TiledView uses native cell reuse. When cells scroll off-screen,
 /// > they are recycled and any `@State` values will be reset to their initial values.
 /// > Use ``CellState`` with ``CustomStateKey`` instead to persist state across cell reuse.
 ///
@@ -2728,6 +2733,9 @@ extension TiledView where HeaderContentView == Never {
 extension TiledView {
 
   public var body: some View {
+    #if os(macOS)
+    MacRepresentable(configuration: self)
+    #else
     GeometryReader { proxy in
       TiledViewRepresentable(
         items: items,
@@ -2747,6 +2755,7 @@ extension TiledView {
       )
       .ignoresSafeArea()
     }
+    #endif
   }
 
   public consuming func onTiledScrollGeometryChange(
@@ -2800,6 +2809,7 @@ extension TiledView {
   ///     UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
   ///   }
   /// ```
+  @available(macOS, unavailable)
   public consuming func onDragIntoBottomSafeArea(
     _ action: @escaping () -> Void
   ) -> Self {
@@ -2817,6 +2827,7 @@ extension TiledView {
   /// TiledView(...)
   ///   .revealConfiguration(.init(maxOffset: 100))
   /// ```
+  @available(macOS, unavailable)
   public consuming func revealConfiguration(
     _ configuration: RevealConfiguration
   ) -> Self {

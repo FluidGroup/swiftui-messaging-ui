@@ -38,17 +38,23 @@ This library takes a different approach: a **virtual content layout** with a 100
 ## Key Features
 
 - **Smooth Prepend/Append** - No scroll jumps when loading older or newer messages
-- **UICollectionView-backed** - Native recycling with SwiftUI cell rendering
+- **Native cell reuse** - SwiftUI cells hosted in `UICollectionView` on iOS and `NSCollectionView` on macOS
 - **Self-Sizing Cells** - Automatic height calculation for variable content
-- **Keyboard & Safe Area Handling** - Automatic content inset adjustment for keyboard and safe areas
+- **Keyboard & Safe Area Handling (iOS)** - Automatic content inset adjustment for keyboard and safe areas
 - **Typing Indicator**
 - **Header Content** - Display static content (e.g., "Start of conversation") above messages
 
 ## Requirements
 
-- iOS 17.0+
+- iOS 17.0+ or macOS 14.0+
 - Swift 6.0+
 - Xcode 26.0+
+
+## macOS demo
+
+Open `Dev/MessagingUIDevelopment.xcodeproj`, select the `MessagingUIDevelopment` scheme and run on My Mac. Resize the window while reading older messages, use the toolbar to prepend history, or send the sample photo to see a cell grow after a delay.
+
+Use the same `TiledView`, `TiledCellContent` and `TiledScrollPosition` on both platforms. On macOS, `TiledScrollGeometry.contentInset` uses `NSEdgeInsets`. Swipe-to-reveal and `onDragIntoBottomSafeArea` are iOS-only. On Mac, `context.cellReveal` is nil and cells can use `onHover` to show timestamps.
 
 ## Installation
 
@@ -328,7 +334,7 @@ Manage UI state (like expanded/collapsed, tap counts) that persists across cell 
 
 > **Important: Why Not @State?**
 >
-> You can use `@State` inside cell views, but the state will be lost when the cell is reused. `TiledView` uses `UICollectionView` which recycles cells for performance. When a cell scrolls off-screen and is reused for a different item, any `@State` values are reset. Use `CellStateStorage` for state that should persist.
+> You can use `@State` inside cell views, but the state will be lost when the cell is reused. `TiledView` uses a native collection view which recycles cells for performance. When a cell scrolls off-screen and is reused for a different item, any `@State` values are reset. Use `CellStateStorage` for state that should persist.
 
 #### Basic Usage
 

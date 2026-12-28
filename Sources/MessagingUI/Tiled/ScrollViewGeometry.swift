@@ -5,7 +5,11 @@
 //  Created by Hiroshi Kimura on 2025/12/21.
 //
 
+#if os(macOS)
+import AppKit
+#else
 import UIKit
+#endif
 
 /// Represents the geometric state of a scroll view for scroll calculations.
 ///
@@ -54,7 +58,7 @@ public struct ScrollViewGeometry: Equatable, Sendable {
   public let bounds: CGSize
 
   /// The adjusted content inset including safe area and custom insets.
-  public let adjustedContentInset: UIEdgeInsets
+  public let adjustedContentInset: TiledScrollGeometry.Insets
 
   /// Creates a scroll view geometry with the specified values.
   ///
@@ -67,7 +71,7 @@ public struct ScrollViewGeometry: Equatable, Sendable {
     contentSize: CGSize,
     contentOffset: CGPoint,
     bounds: CGSize,
-    adjustedContentInset: UIEdgeInsets
+    adjustedContentInset: TiledScrollGeometry.Insets
   ) {
     self.contentSize = contentSize
     self.contentOffset = contentOffset
@@ -133,8 +137,18 @@ public struct ScrollViewGeometry: Equatable, Sendable {
 
     return newOffset
   }
+
+  #if os(macOS)
+  public static func == (lhs: Self, rhs: Self) -> Bool {
+    lhs.contentSize == rhs.contentSize
+      && lhs.contentOffset == rhs.contentOffset
+      && lhs.bounds == rhs.bounds
+      && NSEdgeInsetsEqual(lhs.adjustedContentInset, rhs.adjustedContentInset)
+  }
+  #endif
 }
 
+#if canImport(UIKit)
 // MARK: - UIScrollView Extension
 
 extension UIScrollView {
@@ -152,3 +166,4 @@ extension UIScrollView {
     )
   }
 }
+#endif

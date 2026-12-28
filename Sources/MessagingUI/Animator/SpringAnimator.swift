@@ -73,11 +73,20 @@ final class SpringAnimator {
 
   // MARK: - Initialization
 
+  #if os(macOS)
+  private weak var view: NSView?
+
+  init(view: NSView, spring: Spring = .snappy) {
+    self.view = view
+    self.spring = spring
+  }
+  #else
   /// Creates a new SpringAnimator with the specified spring configuration.
   /// - Parameter spring: The spring to use for animation. Defaults to `.snappy`.
   init(spring: Spring = .snappy) {
     self.spring = spring
   }
+  #endif
 
   deinit {
     displayLink?.invalidate()
@@ -112,13 +121,7 @@ final class SpringAnimator {
     self.completion = completion
     self.isFirstFrame = true
 
-    // Retain self during animation
-    self.retainedSelf = self
-
-    // Create and start display link
-    let displayLink = CADisplayLink(target: self, selector: #selector(handleDisplayLink(_:)))
-    displayLink.add(to: .main, forMode: .common)
-    self.displayLink = displayLink
+    startDisplayLink()
   }
 
   /// Starts animating with a dynamic target that's evaluated every frame.
@@ -150,13 +153,7 @@ final class SpringAnimator {
     self.completion = completion
     self.isFirstFrame = true
 
-    // Retain self during animation
-    self.retainedSelf = self
-
-    // Create and start display link
-    let displayLink = CADisplayLink(target: self, selector: #selector(handleDisplayLink(_:)))
-    displayLink.add(to: .main, forMode: .common)
-    self.displayLink = displayLink
+    startDisplayLink()
   }
 
   /// Stops the current animation.
@@ -182,6 +179,18 @@ final class SpringAnimator {
   }
 
   // MARK: - Private Methods
+
+  private func startDisplayLink() {
+    #if os(macOS)
+    guard let view else { return }
+    let displayLink = view.displayLink(target: self, selector: #selector(handleDisplayLink(_:)))
+    #else
+    let displayLink = CADisplayLink(target: self, selector: #selector(handleDisplayLink(_:)))
+    #endif
+    retainedSelf = self
+    displayLink.add(to: .main, forMode: .common)
+    self.displayLink = displayLink
+  }
 
   @objc private func handleDisplayLink(_ displayLink: CADisplayLink) {
     // Calculate delta time

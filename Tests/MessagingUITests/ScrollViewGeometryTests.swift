@@ -10,7 +10,7 @@ final class ScrollViewGeometryTests: XCTestCase {
       contentSize: CGSize(width: 320, height: 400),
       contentOffset: .zero,
       bounds: CGSize(width: 320, height: 600),
-      adjustedContentInset: .zero
+      adjustedContentInset: .init()
     )
 
     let result = geometry.contentOffsetToMakeRectVisible(
@@ -25,7 +25,7 @@ final class ScrollViewGeometryTests: XCTestCase {
       contentSize: CGSize(width: 320, height: 600),
       contentOffset: .zero,
       bounds: CGSize(width: 320, height: 600),
-      adjustedContentInset: .zero
+      adjustedContentInset: .init()
     )
 
     let result = geometry.contentOffsetToMakeRectVisible(
@@ -40,7 +40,7 @@ final class ScrollViewGeometryTests: XCTestCase {
       contentSize: CGSize(width: 320, height: 500),
       contentOffset: .zero,
       bounds: CGSize(width: 320, height: 600),
-      adjustedContentInset: UIEdgeInsets(top: 50, left: 0, bottom: 50, right: 0)
+      adjustedContentInset: .init(top: 50, left: 0, bottom: 50, right: 0)
     )
 
     // visibleHeight = 600 - 50 - 50 = 500, contentSize.height = 500 -> not scrollable
@@ -58,7 +58,7 @@ final class ScrollViewGeometryTests: XCTestCase {
       contentSize: CGSize(width: 320, height: 1000),
       contentOffset: CGPoint(x: 0, y: 100),
       bounds: CGSize(width: 320, height: 600),
-      adjustedContentInset: .zero
+      adjustedContentInset: .init()
     )
 
     // visibleRect: y = 100, height = 600 -> 100...700
@@ -75,7 +75,7 @@ final class ScrollViewGeometryTests: XCTestCase {
       contentSize: CGSize(width: 320, height: 1000),
       contentOffset: CGPoint(x: 0, y: 100),
       bounds: CGSize(width: 320, height: 600),
-      adjustedContentInset: .zero
+      adjustedContentInset: .init()
     )
 
     // visibleRect: 100...700
@@ -92,7 +92,7 @@ final class ScrollViewGeometryTests: XCTestCase {
       contentSize: CGSize(width: 320, height: 1000),
       contentOffset: CGPoint(x: 0, y: 100),
       bounds: CGSize(width: 320, height: 600),
-      adjustedContentInset: .zero
+      adjustedContentInset: .init()
     )
 
     // visibleRect: 100...700
@@ -111,7 +111,7 @@ final class ScrollViewGeometryTests: XCTestCase {
       contentSize: CGSize(width: 320, height: 1000),
       contentOffset: CGPoint(x: 0, y: 0),
       bounds: CGSize(width: 320, height: 600),
-      adjustedContentInset: .zero
+      adjustedContentInset: .init()
     )
 
     // visibleRect: 0...600
@@ -131,7 +131,7 @@ final class ScrollViewGeometryTests: XCTestCase {
       contentSize: CGSize(width: 320, height: 1000),
       contentOffset: CGPoint(x: 0, y: 0),
       bounds: CGSize(width: 320, height: 600),
-      adjustedContentInset: .zero
+      adjustedContentInset: .init()
     )
 
     // visibleRect: 0...600
@@ -152,7 +152,7 @@ final class ScrollViewGeometryTests: XCTestCase {
       contentSize: CGSize(width: 320, height: 1000),
       contentOffset: CGPoint(x: 0, y: 500),
       bounds: CGSize(width: 320, height: 600),
-      adjustedContentInset: .zero
+      adjustedContentInset: .init()
     )
 
     // visibleRect: 500...1100
@@ -172,7 +172,7 @@ final class ScrollViewGeometryTests: XCTestCase {
       contentSize: CGSize(width: 320, height: 1000),
       contentOffset: CGPoint(x: 0, y: 100),
       bounds: CGSize(width: 320, height: 600),
-      adjustedContentInset: .zero
+      adjustedContentInset: .init()
     )
 
     // visibleRect: 100...700
@@ -193,7 +193,7 @@ final class ScrollViewGeometryTests: XCTestCase {
       contentSize: CGSize(width: 320, height: 1000),
       contentOffset: CGPoint(x: 0, y: 100),
       bounds: CGSize(width: 320, height: 600),
-      adjustedContentInset: UIEdgeInsets(top: 50, left: 0, bottom: 0, right: 0)
+      adjustedContentInset: .init(top: 50, left: 0, bottom: 0, right: 0)
     )
 
     // minOffsetY = -50
@@ -211,7 +211,7 @@ final class ScrollViewGeometryTests: XCTestCase {
       contentSize: CGSize(width: 320, height: 1000),
       contentOffset: CGPoint(x: 0, y: 0),
       bounds: CGSize(width: 320, height: 600),
-      adjustedContentInset: UIEdgeInsets(top: 0, left: 0, bottom: 50, right: 0)
+      adjustedContentInset: .init(top: 0, left: 0, bottom: 50, right: 0)
     )
 
     // maxOffsetY = 1000 - 600 + 50 = 450
@@ -231,7 +231,7 @@ final class ScrollViewGeometryTests: XCTestCase {
       contentSize: CGSize(width: 320, height: 1000),
       contentOffset: CGPoint(x: 0, y: -100),  // negative offset due to top inset
       bounds: CGSize(width: 320, height: 600),
-      adjustedContentInset: UIEdgeInsets(top: 100, left: 0, bottom: 0, right: 0)
+      adjustedContentInset: .init(top: 100, left: 0, bottom: 0, right: 0)
     )
 
     // visibleHeight = 600 - 100 - 0 = 500
@@ -253,7 +253,7 @@ final class ScrollViewGeometryTests: XCTestCase {
       contentSize: CGSize(width: 320, height: 1000),
       contentOffset: CGPoint(x: 0, y: 200),
       bounds: CGSize(width: 320, height: 600),
-      adjustedContentInset: .zero
+      adjustedContentInset: .init()
     )
 
     // visibleRect: 200...800
@@ -272,7 +272,7 @@ final class ScrollViewGeometryTests: XCTestCase {
       contentSize: CGSize(width: 320, height: 1000),
       contentOffset: CGPoint(x: 50, y: 0),
       bounds: CGSize(width: 320, height: 600),
-      adjustedContentInset: .zero
+      adjustedContentInset: .init()
     )
 
     let result = geometry.contentOffsetToMakeRectVisible(
