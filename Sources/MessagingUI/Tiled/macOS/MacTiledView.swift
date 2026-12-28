@@ -260,8 +260,12 @@ extension TiledView {
       var changed = false
       for (path, height) in pendingMeasurements.sorted(by: { $0.key < $1.key }) {
         guard let metric = tiledLayout.metrics.item(at: path) else { continue }
-        let above = metric.yPosition + metric.height <= top
-        if tiledLayout.metrics.resize(at: path, to: height, preserving: above ? .itemsAfterMutation : .itemsBeforeMutation) {
+        let preserveFollowing = Section(rawValue: path.section)?.shouldPreserveTrailingPositionsWhenSelfSizing == true
+          || metric.yPosition + metric.height <= top
+        if tiledLayout.metrics.resize(
+          at: path, to: height,
+          preserving: preserveFollowing ? .itemsAfterMutation : .itemsBeforeMutation
+        ) {
           changed = true
         }
       }

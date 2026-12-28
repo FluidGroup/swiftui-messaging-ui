@@ -118,6 +118,45 @@ struct MacTiledViewTests {
     #expect(initializations == 1)
   }
 
+  @Test
+  func resizingPartiallyVisibleLoaderPreservesMessages() async throws {
+    _ = NSApplication.shared
+    let configuration = { (height: CGFloat) in
+      TiledView(
+        items: (0..<50).map { Message(id: $0) },
+        scrollPosition: .constant(TiledScrollPosition())
+      ) { Bubble(item: $0) }
+      .prependLoader(.loader(perform: {}, isProcessing: true) {
+        Color.clear.frame(height: height)
+      })
+    }
+    let initial = configuration(32)
+    let scroll = TiledView.MacScrollView(configuration: initial)
+    let window = NSWindow(
+      contentRect: CGRect(x: -5000, y: 0, width: 480, height: 340),
+      styleMask: .borderless, backing: .buffered, defer: false
+    )
+    defer { window.orderOut(nil) }
+    window.contentView = scroll
+    scroll.update(initial, direction: .leftToRight)
+    window.orderFront(nil)
+    try await Task.sleep(for: .milliseconds(100))
+    let collection = try #require(scroll.documentView as? NSCollectionView)
+    let layout = try #require(collection.collectionViewLayout)
+    func frame(_ section: TiledCollectionViewLayout.DisplaySection) throws -> CGRect {
+      try #require(layout.layoutAttributesForItem(at: section.indexPath())?.frame)
+    }
+    let clip = scroll.contentView
+    clip.scroll(to: CGPoint(x: 0, y: try frame(.prependLoader).midY))
+    let originalY = try frame(.messages).minY
+    #expect(originalY - clip.bounds.minY == 16)
+    scroll.update(configuration(80), direction: .leftToRight)
+    try await Task.sleep(for: .milliseconds(100))
+    #expect(try frame(.prependLoader).height == 80)
+    #expect(try frame(.messages).minY == originalY)
+    #expect(try frame(.messages).minY - clip.bounds.minY == 16)
+  }
+
   @Test(arguments: [0, 50])
   func loadsOnlyInResponseToUserScrolling(initialCount: Int) async throws {
     _ = NSApplication.shared
