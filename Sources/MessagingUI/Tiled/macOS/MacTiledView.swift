@@ -140,10 +140,6 @@ extension TiledView {
               removeMetric(at: path)
               removed.insert(path)
             }
-            let remaining = Set(newItems.map(\.id))
-            for id in ids where !remaining.contains(id) {
-              storage[id] = nil
-            }
           case .update(let values):
             updated.formUnion(values.map(\.id))
           }

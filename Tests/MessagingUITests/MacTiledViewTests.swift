@@ -32,8 +32,11 @@ struct MacTiledViewTests {
 
     var messages = (0..<50).map { Message(id: $0) }
     var position = TiledScrollPosition(scrollsToBottomOnReplace: true)
+    var initializations = 0
     func view() -> some View {
-      TiledView(items: messages, scrollPosition: .constant(position)) { Bubble(item: $0) }
+      TiledView(items: messages, scrollPosition: .constant(position), makeInitialState: { item in
+        if item.id == 49 { initializations += 1 }
+      }) { Bubble(item: $0) }
     }
     let host = NSHostingView(rootView: view())
     window.contentView = host
@@ -108,10 +111,11 @@ struct MacTiledViewTests {
     host.rootView = view()
     try await settle()
     #expect(collection.visibleItems().isEmpty)
-    messages = [Message(id: 100)]
+    messages = [Message(id: 49)]
     host.rootView = view()
     try await settle()
-    #expect(try frame(100).minY == clip.bounds.minY)
+    #expect(try frame(49).minY == clip.bounds.minY)
+    #expect(initializations == 1)
   }
 
   @Test(arguments: [0, 50])
