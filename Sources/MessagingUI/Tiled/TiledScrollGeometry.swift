@@ -1,4 +1,8 @@
+#if os(macOS)
+import AppKit
+#else
 import UIKit
+#endif
 
 /// A snapshot of the scroll view's geometric state for TiledView.
 ///
@@ -18,6 +22,12 @@ import UIKit
 /// ```
 public struct TiledScrollGeometry: Equatable, Sendable {
 
+  #if os(macOS)
+  public typealias Insets = NSEdgeInsets
+  #else
+  public typealias Insets = UIEdgeInsets
+  #endif
+
   /// The current content offset of the scroll view.
   public var contentOffset: CGPoint
 
@@ -28,7 +38,7 @@ public struct TiledScrollGeometry: Equatable, Sendable {
   public var visibleSize: CGSize
 
   /// The adjusted content inset including safe area insets.
-  public var contentInset: UIEdgeInsets
+  public var contentInset: TiledScrollGeometry.Insets
 
   /// The distance in points from the current scroll position to the bottom edge.
   ///
@@ -50,15 +60,25 @@ public struct TiledScrollGeometry: Equatable, Sendable {
     contentOffset: CGPoint,
     contentSize: CGSize,
     visibleSize: CGSize,
-    contentInset: UIEdgeInsets
+    contentInset: TiledScrollGeometry.Insets
   ) {
     self.contentOffset = contentOffset
     self.contentSize = contentSize
     self.visibleSize = visibleSize
     self.contentInset = contentInset
   }
+
+  #if os(macOS)
+  public static func == (lhs: Self, rhs: Self) -> Bool {
+    lhs.contentSize == rhs.contentSize
+      && lhs.contentOffset == rhs.contentOffset
+      && lhs.visibleSize == rhs.visibleSize
+      && NSEdgeInsetsEqual(lhs.contentInset, rhs.contentInset)
+  }
+  #endif
 }
 
+#if canImport(UIKit)
 // MARK: - UIScrollView Extension
 
 extension UIScrollView {
@@ -77,3 +97,4 @@ extension UIScrollView {
     )
   }
 }
+#endif

@@ -5,6 +5,7 @@
 //  Created by Hiroshi Kimura on 2025/12/10.
 //
 
+#if canImport(UIKit)
 import SwiftUI
 import UIKit
 
@@ -64,3 +65,4 @@ final class TiledViewCell<Content: View>: UICollectionViewCell {
     return attributes
   }
 }
+#endif

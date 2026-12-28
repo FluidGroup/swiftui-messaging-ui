@@ -6,7 +6,8 @@ import PackageDescription
 let package = Package(
   name: "swiftui-messaging-ui",
   platforms: [
-    .iOS(.v17)
+    .iOS(.v17),
+    .macOS(.v14)
   ],
   products: [
     .library(

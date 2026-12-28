@@ -96,7 +96,7 @@ public struct CellContext<StateValue> {
   /// ## Important: Why Not @State?
   ///
   /// You can use `@State` inside cell views, but **the state will be lost when
-  /// the cell is reused**. This is because `TiledView` uses `UICollectionView`
+  /// the cell is reused**. This is because `TiledView` uses a native collection view
   /// which recycles cells for performance. When a cell scrolls off-screen and
   /// is reused for a different item, any `@State` values are reset.
   ///

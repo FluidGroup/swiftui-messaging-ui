@@ -5,6 +5,7 @@
 //  Created by Hiroshi Kimura on 2025/12/18.
 //
 
+#if canImport(UIKit)
 import UIKit
 import SwiftUI
 
@@ -222,3 +223,4 @@ final class SpringScrollAnimator {
     }
   }
 }
+#endif
