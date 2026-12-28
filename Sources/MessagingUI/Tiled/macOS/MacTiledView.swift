@@ -100,6 +100,8 @@ extension TiledView {
     private func applySnapshot() {
       // Measurements refer to the old index paths until the batch is committed.
       if !pendingMeasurements.isEmpty { applyMeasurements() }
+      // Finish pending layout before AppKit validates new loader paths against old counts.
+      collection.layoutSubtreeIfNeeded()
       // AppKit can defer querying the data source until the first layout.
       // Cache the old counts before changing the metrics that back the data source.
       for section in 0..<collection.numberOfSections {
@@ -260,7 +262,9 @@ extension TiledView {
       var changed = false
       for (path, height) in pendingMeasurements.sorted(by: { $0.key < $1.key }) {
         guard let metric = tiledLayout.metrics.item(at: path) else { continue }
-        let preserveFollowing = Section(rawValue: path.section)?.shouldPreserveTrailingPositionsWhenSelfSizing == true
+        // Grow the transient loader upward. A visible header belongs to the
+        // conversation and keeps its top edge just like a visible message.
+        let preserveFollowing = path.section == Section.prependLoader.rawValue
           || metric.yPosition + metric.height <= top
         if tiledLayout.metrics.resize(
           at: path, to: height,

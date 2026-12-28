@@ -167,7 +167,7 @@ struct MacTiledViewTests {
         items: (0..<count).map { Message(id: $0) },
         scrollPosition: .constant(TiledScrollPosition())
       ) { Bubble(item: $0) }
-      .headerContent(.header { Text("Start") })
+      .headerContent(.header { Text("Start").frame(height: 80) })
       .prependLoader(.loader(perform: {
         prependCount += 1
       }) { ProgressView() })
@@ -192,6 +192,15 @@ struct MacTiledViewTests {
     let collection = try #require(scroll.documentView as? NSCollectionView)
     let messageSection = TiledCollectionViewLayout.DisplaySection.messages.rawValue
     #expect(collection.numberOfItems(inSection: messageSection) == 50)
+    let layout = try #require(collection.collectionViewLayout)
+    let header = TiledCollectionViewLayout.DisplaySection.headerContent.indexPath()
+    for _ in 0..<50 {
+      if layout.layoutAttributesForItem(at: header)?.frame.height == 80 { break }
+      try await Task.sleep(for: .milliseconds(10))
+    }
+    let headerFrame = try #require(layout.layoutAttributesForItem(at: header)?.frame)
+    #expect(headerFrame.height == 80)
+    #expect(headerFrame.minY == clip.bounds.minY)
     #expect(prependCount == 0)
     #expect(appendCount == 0)
     func postScroll() {
