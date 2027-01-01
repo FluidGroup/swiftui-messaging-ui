@@ -401,7 +401,7 @@ final class TiledUIView<
     }
   }
 
-  /// prototype cell for size measurement
+  // Reusable cells for measuring SwiftUI content.
   private let itemSizingCell = TiledViewCell<Cell>()
   private let prependLoaderSizingCell = TiledViewCell<PrependLoadingView>()
   private let headerContentSizingCell = TiledViewCell<HeaderContentView>()
@@ -691,6 +691,22 @@ final class TiledUIView<
         revealGesture.delegate = self
         collectionView.addGestureRecognizer(revealGesture)
         revealGestureState.panGesture = revealGesture
+      }
+
+      // Inherit the list's traits (including Dynamic Type) without putting
+      // the sizing cells in the collection view's scrollable content.
+      let sizingCells: [UICollectionViewCell] = [
+        itemSizingCell,
+        prependLoaderSizingCell,
+        headerContentSizingCell,
+        typingIndicatorSizingCell,
+        appendLoaderSizingCell,
+      ]
+      for cell in sizingCells {
+        cell.isHidden = true
+        cell.isUserInteractionEnabled = false
+        cell.accessibilityElementsHidden = true
+        addSubview(cell)
       }
 
       addSubview(collectionView)
@@ -2370,9 +2386,10 @@ struct TiledViewRepresentable<
 /// TiledView (SwiftUI)
 ///     └── TiledViewRepresentable (UIViewRepresentable)
 ///             └── TiledUIView (UIView)
-///                     ├── UICollectionView
-///                     │       └── TiledViewCell (UIHostingConfiguration)
-///                     └── TiledCollectionViewLayout (Custom Layout)
+///                     ├── TiledViewCell (hidden sizing cells)
+///                     └── UICollectionView
+///                             ├── TiledCollectionViewLayout (Custom Layout)
+///                             └── TiledViewCell (UIHostingConfiguration)
 /// ```
 ///
 /// ## Basic Usage
